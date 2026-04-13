@@ -7,9 +7,11 @@
 
 import SwiftUI
 import CoreData
+import SharedForms
 
 struct ContentView: View {
     @Environment(\.managedObjectContext) private var viewContext
+    @State private var showForm = false
 
     @FetchRequest(
         sortDescriptors: [NSSortDescriptor(keyPath: \Item.timestamp, ascending: true)],
@@ -37,8 +39,16 @@ struct ContentView: View {
                         Label("Add Item", systemImage: "plus")
                     }
                 }
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Open Form") {
+                        showForm = true
+                    }
+                }
             }
             Text("Select an item")
+        }
+        .sheet(isPresented: $showForm) {
+            FormView()
         }
     }
 
@@ -72,6 +82,21 @@ struct ContentView: View {
             }
         }
     }
+}
+
+// MARK: - Forms bridge
+
+struct FormView: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController {
+        FormsViewControllerKt.DefaultFormsViewController(
+            onFormSubmitted: { receipt in
+                print("Form submitted — receiptId: \(receipt.receiptId)")
+            },
+            onFormDismissed: nil
+        )
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
 
 private let itemFormatter: DateFormatter = {
